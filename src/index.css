@@ -1,0 +1,71 @@
+:root {
+  /* 浅色主题（默认） */
+  --bg-color: #f3f4f6;       /* 页面背景 */
+  --card-bg: #ffffff;         /* 卡片背景 */
+  --text-primary: #111827;    /* 主文字 */
+  --text-secondary: #6b7280;  /* 次要文字 */
+  --text-tertiary: #9ca3af;   /* 更弱的文字 */
+  --border-color: #e5e7eb;
+  --input-border: #d1d5db;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --accent-blue: #3b82f6;
+  --accent-green: #10b981;
+  --accent-red: #ef4444;
+}
+
+
+/* 当 <html data-theme="dark"> 时，启用深色模式 */
+/* 用属性选择器，匹配 data-theme="dark" 的元素 */
+:root[data-theme='dark'] {
+  --bg-color: #0f172a;
+  --card-bg: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #64748b;
+  --border-color: #334155;
+  --input-border: #475569;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+
+
+
+
+
+/* ========== 全局重置 ========== */
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,body{
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    color: var(--text-primary);                /* ← 用 CSS 变量 */
+    background-color: var(--bg-color);          /* ← 用 CSS 变量 */
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+    /* 切换主题时平滑过渡 */
+    transition: background-color 0.2s, color 0.2s;
+}
+
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+
+button {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  outline: none;
+}
