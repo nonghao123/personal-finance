@@ -8,5 +8,7 @@ export interface PomodoroRecord {
   startedAt: string        // 开始时间的 ISO 字符串
   finishedAt: string       // 完成时间的 ISO 字符串
   note?: string            // 可选备注（"这 25 分钟做了啥"）
+  linkedTodoId?: string    // 可选：关联的待办 ID（专注完成后自动标记为 done）
+  linkedTodoTitle?: string // 可选：关联的待办标题（快照，便于历史回看）
 }
 

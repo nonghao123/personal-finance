@@ -130,6 +130,10 @@
   color: #ef4444;
 }
 
+.timerBreak {
+  color: #10b981;
+}
+
 .timerHint {
   font-size: 12px;
   color: var(--text-tertiary);
@@ -137,6 +141,29 @@
 }
 
 /* ========== 时长选择 + 操作按钮 ========== */
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.linkIcon {
+  color: var(--text-tertiary);
+}
+
+.linkSelect {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  max-width: 220px;
+}
 
 .selectRow {
   display: flex;
@@ -287,6 +314,110 @@
   font-size: 11px;
   color: var(--text-tertiary);
   margin-top: 2px;
+}
+
+.historyItemTodo {
+  font-size: 11px;
+  color: #065f46;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyItemTodo {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #065f46;
+  background-color: #d1fae5;
+  border-radius: 4px;
+  padding: 2px 6px;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========== 关联待办 ========== */
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.linkIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.linkSelect {
+  flex: 1;
+  max-width: 280px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ========== 休息阶段提示 ========== */
+
+.breakHint {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background-color: #f0fdf4;
+  color: #065f46;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.breakHintMeta {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+/* status 行内的进度 chip */
+.focusBadge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--bg-color);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 自动开始休息开关 */
+.autoBreakToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.autoBreakToggle input {
+  cursor: pointer;
 }
 
 .footer {

@@ -2,26 +2,36 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-
     <meta name="viewport" content="width, initial-scale=1.0" />
-    
 
+    <meta name="theme-color" content="#7e14ff" />
+    <meta name="description" content="LifeHub · 个人效率管理平台，整合记账、待办、专注计时" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="LifeHub" />
 
-    <title>
-      LifeHub
-    </title>
-
-
+    <title>LifeHub · 个人效率管理</title>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script>
+      // 注册 Service Worker（仅生产环境；开发环境会被 vite HMR 干扰）
+      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {})
+        })
+      }
+    </script>
   </head>
 
 
   <body>
     <div id="root"></div>
-    
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 
-  
+
 </html>

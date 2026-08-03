@@ -9,13 +9,21 @@ export type TransactionKind = 'expense' | 'income'
 
 
 // 交易类别
-export type TransactionCategory =
-  | 'food'          // 餐饮
-  | 'transport'     // 交通
-  | 'shopping'      // 购物
-  | 'entertainment' // 娱乐
-  | 'salary'        // 工资
-  | 'other'         // 其他
+// 注意：从字面量联合放宽为 string，保留历史 6 个值作为系统默认。
+// 用户可以在"分类管理"里新增任意字符串分类。
+export type TransactionCategory = string
+
+// 系统内置分类的 id（用于在 UI 上识别默认分类，便于做"不可删除"等限制）
+export const SYSTEM_CATEGORIES = [
+  'food',
+  'transport',
+  'shopping',
+  'entertainment',
+  'salary',
+  'other',
+] as const
+
+export type SystemCategoryId = typeof SYSTEM_CATEGORIES[number]
 
 
 
@@ -28,4 +36,15 @@ export interface Transaction {
   category: TransactionCategory // 类别
   note: string                  // 备注
   date: string                  // 交易日期（ISO 字符串，例如 "2026-07-15"）
+}
+
+// 单个分类的"配置项"，包含图标、颜色、属于支出还是收入
+export interface CategoryConfig {
+  id: string                    // 分类 id（同 TransactionCategory）
+  label: string                 // 显示名（"餐饮"、"交通"……）
+  icon: string                  // emoji 图标
+  bg: string                    // 卡片背景色
+  color: string                 // 文字 / 数字颜色
+  kind: TransactionKind         // 'expense' 支出分类 / 'income' 收入分类
+  isSystem: boolean             // 是否系统默认（系统默认不可删除）
 }

@@ -13,7 +13,7 @@ import {
 import { useTransactions } from '../Transaction/contexts/TransactionsContext'
 import { useTodos } from '../Todo/contexts/TodoContext'
 import { usePomodoro } from '../Pomodoro/contexts/PomodoroContext'
-
+import { useBudget } from '../Settings/contexts/BudgetContext'
 
 import styles from './Home.module.css'
 
@@ -36,6 +36,7 @@ function Home() {
   const { transactions } = useTransactions()
   const { todos } = useTodos()
   const { records } = usePomodoro()
+  const { budget } = useBudget()
 
 
 
@@ -122,6 +123,19 @@ function Home() {
 
 
 
+  // ========== 6. 预算使用情况 ==========
+  const budgetUsage = useMemo(() => {
+    const expense = monthlyFinance.expense
+    const ratio = budget > 0 ? expense / budget : 0
+    const percent = Math.min(999, Math.round(ratio * 100))
+    const remaining = budget - expense
+    const isWarn = percent >= 80 && percent < 100
+    const isOver = percent >= 100
+    return { ratio, percent, remaining, isWarn, isOver }
+  }, [monthlyFinance.expense, budget])
+
+
+
 
 
 
@@ -204,6 +218,48 @@ function Home() {
           </div>
         </div>
       </div>
+
+      {/* ========== 2.5 月度预算进度 ========== */}
+      {budget > 0 && (
+        <div className={styles.budgetCard}>
+          <div className={styles.budgetHeader}>
+            <div className={styles.budgetTitle}>🎯 本月预算</div>
+            <div
+              className={`${styles.budgetRatio} ${
+                budgetUsage.isOver
+                  ? styles.budgetRatioOver
+                  : budgetUsage.isWarn
+                    ? styles.budgetRatioWarn
+                    : ''
+              }`}
+            >
+              {budgetUsage.percent}%
+            </div>
+          </div>
+          <div className={styles.budgetTrack}>
+            <div
+              className={`${styles.budgetBar} ${
+                budgetUsage.isOver
+                  ? styles.budgetBarOver
+                  : budgetUsage.isWarn
+                    ? styles.budgetBarWarn
+                    : ''
+              }`}
+              style={{ width: `${Math.min(100, budgetUsage.percent)}%` }}
+            />
+          </div>
+          {budgetUsage.isOver ? (
+            <div className={styles.budgetMetaOver}>
+              ⚠️ 已超支 ¥{Math.abs(budgetUsage.remaining).toFixed(2)}，注意控制支出
+            </div>
+          ) : (
+            <div className={styles.budgetMeta}>
+              <span>已花 ¥{monthlyFinance.expense.toFixed(2)}</span>
+              <span>剩余 ¥{budgetUsage.remaining.toFixed(2)}</span>
+            </div>
+          )}
+        </div>
+      )}
 
 
 

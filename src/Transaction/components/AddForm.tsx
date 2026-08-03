@@ -1,8 +1,9 @@
 // ========== 添加交易的表单（支持日期 + 时间）============
 
-import { useState } from 'react'
-import type { Transaction, TransactionCategory, TransactionKind } from '../types'
+import { useMemo, useState } from 'react'
+import type { Transaction, TransactionKind } from '../types'
 import { createTransaction } from '../utils/transaction'
+import { useCategories } from '../contexts/CategoriesContext'
 
 interface AddFormProps {
   onAdd: (transaction: Transaction) => void
@@ -16,27 +17,25 @@ function AddForm({ onAdd }: AddFormProps) {
   const [kind, setKind] = useState<TransactionKind>('expense')
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
-  const [category, setCategory] = useState<TransactionCategory>('food')
 
-  const expenseCategories = [
-    { value: 'food',          label: '🍔 餐饮' },
-    { value: 'transport',     label: '🚇 交通' },
-    { value: 'shopping',      label: '🛍️ 购物' },
-    { value: 'entertainment', label: '🎮 娱乐' },
-    { value: 'other',         label: '📦 其他' },
-  ] as const
+  // 从分类上下文拿合并视图（系统默认 + 用户自定义）
+  const { categories } = useCategories()
 
-  const incomeCategories = [
-    { value: 'salary', label: '💼 工资' },
-    { value: 'other',  label: '📦 其他' },
-  ] as const
+  // 按当前 kind 分组
+  const currentCategoryIds = useMemo(
+    () => categories.filter((c) => c.kind === kind).map((c) => c.id),
+    [categories, kind]
+  )
 
-  const currentCategories = kind === 'expense' ? expenseCategories : incomeCategories
+  // 默认选中第一个
+  const [category, setCategory] = useState<string>(() =>
+    currentCategoryIds[0] ?? 'other'
+  )
 
   const handleKindChange = (newKind: TransactionKind) => {
     setKind(newKind)
-    const first = newKind === 'expense' ? expenseCategories[0] : incomeCategories[0]
-    setCategory(first.value as TransactionCategory)
+    const firstId = categories.find((c) => c.kind === newKind)?.id
+    if (firstId) setCategory(firstId)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -154,12 +153,16 @@ function AddForm({ onAdd }: AddFormProps) {
         <label style={labelStyle}>类别</label>
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value as TransactionCategory)}
+          onChange={(e) => setCategory(e.target.value)}
           style={inputStyle}
         >
-          {currentCategories.map((c) => (
-            <option key={c.value} value={c.value}>{c.label}</option>
-          ))}
+          {categories
+            .filter((c) => c.kind === kind)
+            .map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.icon} {c.label}
+              </option>
+            ))}
         </select>
       </div>
 

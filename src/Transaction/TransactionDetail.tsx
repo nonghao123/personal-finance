@@ -3,25 +3,17 @@
 import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useTransactions } from './contexts/TransactionsContext'
+import { useCategories, getCategoryConfig } from './contexts/CategoriesContext'
 import EditTransactionModal from './components/EditTransactionModal'
 import { formatDateTime } from '../Pomodoro/utils/format'
 import { findById } from './utils/transaction'
 import type { Transaction } from './types'
 
-// 类别映射
-const categoryMap: Record<string, { label: string; icon: string }> = {
-  food:          { label: '餐饮',   icon: '🍔' },
-  transport:     { label: '交通',   icon: '🚇' },
-  shopping:      { label: '购物',   icon: '🛍️' },
-  entertainment: { label: '娱乐',   icon: '🎮' },
-  salary:        { label: '工资',   icon: '💼' },
-  other:         { label: '其他',   icon: '📦' },
-}
-
 function TransactionDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { transactions } = useTransactions()
+  const { categories } = useCategories()
 
   // ========== 弹窗状态 ==========
   // editing: 当前正在编辑的交易（null = 弹窗关闭）
@@ -29,7 +21,6 @@ function TransactionDetail() {
 
 
 
-  
   // 找到当前交易（用手写的 findById 替代 transactions.find(...)）
   const tx = id !== undefined ? findById(transactions, id) : undefined
 
@@ -47,7 +38,7 @@ function TransactionDetail() {
     )
   }
 
-  const cat = categoryMap[tx.category] || categoryMap.other
+  const cat = getCategoryConfig(categories, tx.category)
   const isExpense = tx.kind === 'expense'
   const color = isExpense ? 'var(--accent-red)' : 'var(--accent-green)'
   const prefix = isExpense ? '-' : '+'

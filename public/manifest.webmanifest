@@ -1,0 +1,19 @@
+{
+  "name": "LifeHub - 个人效率管理平台",
+  "short_name": "LifeHub",
+  "description": "整合记账、待办、专注计时，让生活井井有条",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7e14ff",
+  "orientation": "portrait",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

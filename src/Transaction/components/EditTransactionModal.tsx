@@ -2,8 +2,9 @@
 // 重要：父组件用 key={transaction.id} 强制重新创建，所以不需要 useEffect 重置 state
 
 import { useState } from 'react'
-import type { Transaction, TransactionCategory, TransactionKind } from '../types'
+import type { Transaction, TransactionKind } from '../types'
 import { useTransactions } from '../contexts/TransactionsContext'
+import { useCategories } from '../contexts/CategoriesContext'
 import { isoToLocalInput, localInputToIso } from '../../Pomodoro/utils/format'
 
 // props：当前编辑的交易 + 关闭回调
@@ -15,36 +16,21 @@ interface EditTransactionModalProps {
 function EditTransactionModal({ transaction, onClose }: EditTransactionModalProps) {
   // 拿到更新函数
   const { updateTransaction } = useTransactions()
+  const { categories } = useCategories()
 
   // ========== 表单 state（用"惰性初始化"直接用 transaction） ==========
   // 因为父组件用 key 强制重新挂载，这些 useState 只跑一次
   const [kind, setKind] = useState<TransactionKind>(() => transaction?.kind || 'expense')
   const [amount, setAmount] = useState(() => transaction?.amount.toString() || '')
   const [note, setNote] = useState(() => transaction?.note || '')
-  const [category, setCategory] = useState<TransactionCategory>(() => transaction?.category || 'food')
+  const [category, setCategory] = useState<string>(() => transaction?.category || 'other')
   const [datetime, setDatetime] = useState(() => transaction ? isoToLocalInput(transaction.date) : '')
-
-  // ========== 类别选项 ==========
-  const expenseCategories: { value: TransactionCategory; label: string }[] = [
-    { value: 'food',          label: '🍔 餐饮' },
-    { value: 'transport',     label: '🚇 交通' },
-    { value: 'shopping',      label: '🛍️ 购物' },
-    { value: 'entertainment', label: '🎮 娱乐' },
-    { value: 'other',         label: '📦 其他' },
-  ]
-
-  const incomeCategories: { value: TransactionCategory; label: string }[] = [
-    { value: 'salary', label: '💼 工资' },
-    { value: 'other',  label: '📦 其他' },
-  ]
-
-  const currentCategories = kind === 'expense' ? expenseCategories : incomeCategories
 
   // ========== 切换类型时重置类别 ==========
   const handleKindChange = (newKind: TransactionKind) => {
     setKind(newKind)
-    const first = newKind === 'expense' ? expenseCategories[0] : incomeCategories[0]
-    setCategory(first.value as TransactionCategory)
+    const firstId = categories.find((c) => c.kind === newKind)?.id
+    if (firstId) setCategory(firstId)
   }
 
   // ========== 保存修改 ==========
@@ -189,7 +175,7 @@ function EditTransactionModal({ transaction, onClose }: EditTransactionModalProp
           </label>
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value as TransactionCategory)}
+            onChange={(e) => setCategory(e.target.value)}
             style={{
               width: '100%',
               padding: '8px 12px',
@@ -200,9 +186,13 @@ function EditTransactionModal({ transaction, onClose }: EditTransactionModalProp
               color: 'var(--text-primary)',
             }}
           >
-            {currentCategories.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
+            {categories
+              .filter((c) => c.kind === kind)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.icon} {c.label}
+                </option>
+              ))}
           </select>
         </div>
 

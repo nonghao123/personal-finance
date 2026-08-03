@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react'
 import AddForm from './components/AddForm'
 import FilterBar from './components/FilterBar'
 import { useTransactions } from './contexts/TransactionsContext'
+import { useCategories, getCategoryConfig } from './contexts/CategoriesContext'
 import { filterTransactions, defaultFilter, type FilterOptions } from './utils/filter'
 import { useDebounce } from '../Pomodoro/hooks/useDebounce'
 import dayjs from 'dayjs'
@@ -48,6 +49,7 @@ function formatDateLabel(dateStr: string): string {
 
 function TransactionListPage() {
   const { transactions, addTransaction, deleteTransaction } = useTransactions()
+  const { categories } = useCategories()
 
   // ========== 状态 ==========
   const [filter, setFilter] = useState<FilterOptions>(defaultFilter)
@@ -90,15 +92,12 @@ function TransactionListPage() {
 
 
 
-  // ========== 分类配置（图标 + 颜色）==========
-  const categoryConfig: Record<string, { icon: string; bg: string; color: string; label: string }> = {
-    food:           { icon: '🍔', bg: '#fef3c7', color: '#92400e', label: '餐饮' },
-    transport:      { icon: '🚇', bg: '#dbeafe', color: '#1e40af', label: '交通' },
-    shopping:       { icon: '🛒', bg: '#fce7f3', color: '#9d174d', label: '购物' },
-    entertainment:  { icon: '🎬', bg: '#e0e7ff', color: '#3730a3', label: '娱乐' },
-    salary:         { icon: '💰', bg: '#d1fae5', color: '#065f46', label: '工资' },
-    other:          { icon: '📦', bg: '#f3f4f6', color: '#374151', label: '其他' },
-  }
+  // ========== 分类配置从 Context 取（默认 + 自定义） ==========
+  // 横滑色块只展示支出类
+  const visibleCategories = useMemo(
+    () => categories.filter((c) => c.kind === 'expense'),
+    [categories]
+  )
 
 
 
@@ -300,11 +299,11 @@ function TransactionListPage() {
           marginBottom: '16px',
         }}
       >
-        {Object.entries(categoryConfig).map(([key, cfg]) => {
-          const stat = categoryStats[key] || { total: 0, count: 0 }
+        {visibleCategories.map((cfg) => {
+          const stat = categoryStats[cfg.id] || { total: 0, count: 0 }
           return (
             <div
-              key={key}
+              key={cfg.id}
               style={{
                 minWidth: '140px',           // 固定宽度
                 flexShrink: 0,               // 不被压缩
@@ -564,7 +563,7 @@ function TransactionListPage() {
                   return (
                     <>
                       {visibleItems.map((t, index) => {
-                        const cfg = categoryConfig[t.category] || categoryConfig.other
+                        const cfg = getCategoryConfig(categories, t.category)
                         const isLast = index === visibleItems.length - 1
                         return (
                           <div

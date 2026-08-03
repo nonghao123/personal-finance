@@ -5,11 +5,12 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { nanoid } from 'nanoid'
 import dayjs from 'dayjs'
 import { usePomodoro } from '../contexts/PomodoroContext'
+import { useTodos } from '../../Todo/contexts/TodoContext'
 import type { PomodoroRecord } from '../types/pomodoro'
 import { formatDuration } from '../utils/format'
 import {
   Play, Pause, RotateCcw, CheckCircle2, Timer, History,
-  Flame, Clock, Target, Trash2, Calendar,
+  Flame, Clock, Target, Trash2, Calendar, Link2,
 } from 'lucide-react'
 import styles from './Pomodoro.module.css'
 
@@ -21,6 +22,15 @@ const DEFAULT_MIN = 0
 const DEFAULT_SEC = 0
 const DEFAULT_MS = 0
 
+// 番茄工作法：4 个专注 → 长休；否则 → 短休
+const LONG_BREAK_EVERY = 4
+const SHORT_BREAK_MS = 5 * 60 * 1000   // 5 分钟
+const LONG_BREAK_MS = 15 * 60 * 1000   // 15 分钟
+const DEFAULT_FOCUS_MS = 25 * 60 * 1000 // 用户没选时长时的默认专注时长
+
+
+type Phase = 'focus' | 'shortBreak' | 'longBreak' | 'idle'
+
 
 
 
@@ -29,6 +39,7 @@ const DEFAULT_MS = 0
 
 function Pomodoro() {
   const { records, addRecord, clearRecords } = usePomodoro()
+  const { todos, updateTodoStatus } = useTodos()
 
 
 
@@ -53,6 +64,22 @@ function Pomodoro() {
   // 当前 session 的总时长（开始时设置，render 期间能读）
   const [sessionTotal, setSessionTotal] = useState<number>(totalMs)
 
+  // ========== 番茄工作法：阶段 + 已完成的专注数 ==========
+  const [phase, setPhase] = useState<Phase>('focus')
+  // 至今完成过几个"专注"phase（每完成 4 个 → 下一次休息是 longBreak）
+  const [focusCount, setFocusCount] = useState<number>(0)
+  // 自动开始休息：专注完成后自动进入休息倒计时
+  const [autoBreak, setAutoBreak] = useState<boolean>(true)
+
+  // ========== 关联的待办（专注前选，完成后自动标记为 done）==========
+  const [linkedTodoId, setLinkedTodoId] = useState<string>('')
+
+  // 待办下拉用：只显示未完成的
+  const linkableTodos = useMemo(
+    () => todos.filter((t) => t.status !== 'done'),
+    [todos]
+  )
+
 
 
 
@@ -61,9 +88,18 @@ function Pomodoro() {
   const hasLoggedRef = useRef(false)
   const sessionTotalRef = useRef<number>(totalMs)
   const addRecordRef = useRef(addRecord)
+  // 当前 session 关联的 todo（启动时写入，complete 时读取）
+  const linkedTodoRef = useRef<{ id: string; title: string } | null>(null)
+  // 当前 phase / 已完成专注数 / 自动开始休息（在 effect 内部读取最新值）
+  const phaseRef = useRef<Phase>('focus')
+  const focusCountRef = useRef<number>(0)
+  const autoBreakRef = useRef<boolean>(true)
   useEffect(() => {
     addRecordRef.current = addRecord
-  }, [addRecord])
+    phaseRef.current = phase
+    focusCountRef.current = focusCount
+    autoBreakRef.current = autoBreak
+  }, [addRecord, phase, focusCount, autoBreak])
 
 
 
@@ -116,24 +152,58 @@ function Pomodoro() {
         // 完成时：加记录（用 ref 里的 sessionTotal + addRecord）
         if (next === 0 && !hasLoggedRef.current) {
           hasLoggedRef.current = true
-          const newRecord: PomodoroRecord = {
-            id: nanoid(),
-            duration: Math.floor(sessionTotalRef.current / 1000),  // 存秒（精确到秒）
-            startedAt: new Date().toISOString(),
-            finishedAt: new Date().toISOString(),
+
+          if (phaseRef.current === 'focus') {
+            // ---- 专注完成：写记录 + 切到休息 ----
+            const linked = linkedTodoRef.current
+            const newRecord: PomodoroRecord = {
+              id: nanoid(),
+              duration: Math.floor(sessionTotalRef.current / 1000),  // 存秒（精确到秒）
+              startedAt: new Date().toISOString(),
+              finishedAt: new Date().toISOString(),
+              linkedTodoId: linked ? linked.id : undefined,
+              linkedTodoTitle: linked ? linked.title : undefined,
+            }
+            addRecordRef.current(newRecord)
+            if (linked) {
+              updateTodoStatus(linked.id, 'done')
+            }
+            playSound()
+
+            // 计算下一个 phase：focus 完成后 +1，达到 4 倍数走 longBreak
+            const nextCount = focusCountRef.current + 1
+            focusCountRef.current = nextCount
+            setFocusCount(nextCount)
+            const isLong = nextCount % LONG_BREAK_EVERY === 0
+            const nextPhase: Phase = isLong ? 'longBreak' : 'shortBreak'
+            const breakMs = isLong ? LONG_BREAK_MS : SHORT_BREAK_MS
+
+            setTimeout(() => {
+              if (autoBreakRef.current) {
+                // 自动开始休息
+                setPhase(nextPhase)
+                setSessionTotal(breakMs)
+                setRemaining(breakMs)
+                setState('running')
+              } else {
+                // 不自动休息：只切 phase、保持 idle，让用户手动点开始
+                setPhase(nextPhase)
+                setSessionTotal(breakMs)
+                setRemaining(breakMs)
+                setState('idle')
+              }
+            }, 300)
+          } else {
+            // ---- 休息完成：切回专注 phase，时长恢复到默认或用户选的 ----
+            playSound()
+            setTimeout(() => {
+              const focusMs = totalMs > 0 ? totalMs : DEFAULT_FOCUS_MS
+              setPhase('focus')
+              setSessionTotal(focusMs)
+              setRemaining(focusMs)
+              setState('idle')
+            }, 300)
           }
-          addRecordRef.current(newRecord)
-          playSound()
-          // 延迟切回 idle 并完全重置（select 也回到默认 0 分钟）
-          setTimeout(() => {
-            sessionTotalRef.current = DEFAULT_MIN * 60 * 1000
-            setSessionTotal(DEFAULT_MIN * 60 * 1000)
-            setSelectedMin(DEFAULT_MIN)
-            setSelectedSec(DEFAULT_SEC)
-            setSelectedMs(DEFAULT_MS)
-            setRemaining(DEFAULT_MIN * 60 * 1000)
-            setState('idle')
-          }, 300)
         }
         return next
       })
@@ -159,9 +229,20 @@ function Pomodoro() {
   // ========== 操作函数 ==========
   const handleStart = () => {
     if (state === 'running') return
-    sessionTotalRef.current = totalMs  // 同步存到 ref
-    setSessionTotal(totalMs)
-    setRemaining(totalMs)
+    // 休息 phase：直接用 phase 决定时长（不被用户的 selectedMin 影响）
+    let startMs = totalMs
+    if (phase !== 'focus') {
+      startMs = remaining > 0 ? remaining : (phase === 'longBreak' ? LONG_BREAK_MS : SHORT_BREAK_MS)
+    } else {
+      // 专注 phase：用户没选时长就用默认 25 分钟
+      if (startMs === 0) startMs = DEFAULT_FOCUS_MS
+      // 把当前选中的 todo 快照存到 ref
+      const todo = linkableTodos.find((t) => t.id === linkedTodoId)
+      linkedTodoRef.current = todo ? { id: todo.id, title: todo.title } : null
+    }
+    sessionTotalRef.current = startMs  // 同步存到 ref
+    setSessionTotal(startMs)
+    setRemaining(startMs)
     setState('running')
   }
 
@@ -183,6 +264,17 @@ function Pomodoro() {
     setSelectedSec(DEFAULT_SEC)
     setSelectedMs(DEFAULT_MS)
     setRemaining(DEFAULT_MIN * 60 * 1000)
+    // 重置回到专注 phase
+    setPhase('focus')
+  }
+
+  // 跳过休息：直接切回 focus phase
+  const handleSkipBreak = () => {
+    const focusMs = totalMs > 0 ? totalMs : DEFAULT_FOCUS_MS
+    setPhase('focus')
+    setSessionTotal(focusMs)
+    setRemaining(focusMs)
+    setState('idle')
   }
 
 
@@ -324,9 +416,18 @@ function Pomodoro() {
       <div className={styles.ringCard}>
         <div className={styles.statusLine}>
           <Timer size={16} />
-          {state === 'running' ? '🔥 专注中...' :
-           state === 'paused' ? '⏸ 已暂停' :
-           '准备开始'}
+          {phase === 'shortBreak'
+            ? '☕ 短休中...'
+            : phase === 'longBreak'
+              ? '🌿 长休中...'
+              : state === 'running'
+                ? '🔥 专注中...'
+                : state === 'paused'
+                  ? '⏸ 已暂停'
+                  : '准备开始'}
+          {phase !== 'focus' && (
+            <span className={styles.focusBadge}>已完成 {focusCount} 个番茄</span>
+          )}
         </div>
 
 
@@ -344,7 +445,13 @@ function Pomodoro() {
               cy="130"
               r={radius}
               fill="none"
-              stroke={state === 'running' ? '#ef4444' : '#3b82f6'}
+              stroke={
+                phase !== 'focus'
+                  ? '#10b981'
+                  : state === 'running'
+                    ? '#ef4444'
+                    : '#3b82f6'
+              }
               strokeWidth="12"
               strokeDasharray={circumference}
               strokeDashoffset={circumference - progress}
@@ -353,13 +460,25 @@ function Pomodoro() {
             />
           </svg>
           <div className={styles.ringCenter}>
-            <div className={`${styles.timer} ${state === 'running' ? styles.timerRunning : ''}`}>
+            <div
+              className={`${styles.timer} ${
+                phase === 'focus' && state === 'running' ? styles.timerRunning : ''
+              } ${phase !== 'focus' ? styles.timerBreak : ''}`}
+            >
               {display}
             </div>
             <div className={styles.timerHint}>
-              {state === 'running' ? '💪 保持专注' :
-               state === 'paused' ? '☕ 休息一下' :
-               '🎯 准备就绪'}
+              {phase === 'shortBreak'
+                ? '☕ 起身活动一下'
+                : phase === 'longBreak'
+                  ? '🌿 好好休息一会儿'
+                  : state === 'running'
+                    ? '💪 保持专注'
+                    : state === 'paused'
+                      ? '⏸ 已暂停'
+                      : phase === 'focus'
+                        ? '🎯 准备就绪'
+                        : '点击开始继续'}
             </div>
           </div>
         </div>
@@ -369,54 +488,102 @@ function Pomodoro() {
 
 
  
-        {state === 'idle' && (
-          <div className={styles.selectRow}>
-            <select
-              value={selectedMin}
-              onChange={(e) => updateMin(Number(e.target.value))}
-              className={styles.selectInput}
-            >
-              {Array.from({ length: 60 }, (_, i) => (
-                <option key={i} value={i}>{i} 分</option>
-              ))}
-            </select>
+        {state === 'idle' && phase === 'focus' && (
+          <>
+            {/* 关联待办 */}
+            <div className={styles.linkRow}>
+              <Link2 size={14} className={styles.linkIcon} />
+              <select
+                value={linkedTodoId}
+                onChange={(e) => setLinkedTodoId(e.target.value)}
+                className={styles.linkSelect}
+              >
+                <option value="">不关联待办</option>
+                {linkableTodos.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.priority === 'high' ? '🔥' : t.priority === 'medium' ? '⚡' : '🌱'}
+                    {' '}{t.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className={styles.selectRow}>
+              <select
+                value={selectedMin}
+                onChange={(e) => updateMin(Number(e.target.value))}
+                className={styles.selectInput}
+              >
+                {Array.from({ length: 60 }, (_, i) => (
+                  <option key={i} value={i}>{i} 分</option>
+                ))}
+              </select>
 
 
-            <span className={styles.selectSep}>:</span>
-            <select
-              value={selectedSec}
-              onChange={(e) => updateSec(Number(e.target.value))}
-              className={styles.selectInput}
-            >
-              {Array.from({ length: 60 }, (_, i) => (
-                <option key={i} value={i}>{i} 秒</option>
-              ))}
-            </select>
-            <span className={styles.selectSep}>.</span>
+              <span className={styles.selectSep}>:</span>
+              <select
+                value={selectedSec}
+                onChange={(e) => updateSec(Number(e.target.value))}
+                className={styles.selectInput}
+              >
+                {Array.from({ length: 60 }, (_, i) => (
+                  <option key={i} value={i}>{i} 秒</option>
+                ))}
+              </select>
+              <span className={styles.selectSep}>.</span>
 
 
-            <select
-              value={selectedMs}
-              onChange={(e) => updateMs(Number(e.target.value))}
-              className={styles.selectInput}
-            >
-              {Array.from({ length: 100 }, (_, i) => (
-                <option key={i} value={i * 10}>{String(i * 10).padStart(3, '0')}</option>
-              ))}
-            </select>
+              <select
+                value={selectedMs}
+                onChange={(e) => updateMs(Number(e.target.value))}
+                className={styles.selectInput}
+              >
+                {Array.from({ length: 100 }, (_, i) => (
+                  <option key={i} value={i * 10}>{String(i * 10).padStart(3, '0')}</option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
+
+        {/* 休息阶段 idle 时的提示 */}
+        {state === 'idle' && phase !== 'focus' && (
+          <div className={styles.breakHint}>
+            {phase === 'shortBreak' ? '☕ 短休' : '🌿 长休'}已就绪
+            <span className={styles.breakHintMeta}>
+              {phase === 'shortBreak' ? '5 分钟' : '15 分钟'} · 完成第 {focusCount + 1} 个番茄后自动进入
+            </span>
           </div>
         )}
 
 
 
 
-
+        {/* 自动开始休息开关：只展示在专注 idle 阶段 */}
+        {phase === 'focus' && state === 'idle' && (
+          <label className={styles.autoBreakToggle}>
+            <input
+              type="checkbox"
+              checked={autoBreak}
+              onChange={(e) => setAutoBreak(e.target.checked)}
+            />
+            <span>专注完成后自动开始休息</span>
+          </label>
+        )}
 
         <div className={styles.buttonRow}>
           {state === 'idle' && (
-            <button onClick={handleStart} className={styles.btnPrimary}>
-              <Play size={18} /> 开始专注
-            </button>
+            <>
+              <button onClick={handleStart} className={styles.btnPrimary}>
+                <Play size={18} />
+                {phase === 'focus' ? '开始专注' : phase === 'shortBreak' ? '开始短休' : '开始长休'}
+              </button>
+              {phase !== 'focus' && (
+                <button onClick={handleSkipBreak} className={styles.btnGhost}>
+                  跳过休息 →
+                </button>
+              )}
+            </>
           )}
           {state === 'running' && (
             <>
@@ -485,6 +652,11 @@ function Pomodoro() {
                 <div className={styles.historyItemTime}>
                   {dayjs(r.finishedAt).format('HH:mm')}
                 </div>
+                {r.linkedTodoTitle && (
+                  <div className={styles.historyItemTodo} title="关联的待办">
+                    ✅ {r.linkedTodoTitle}
+                  </div>
+                )}
               </div>
             ))}
           </div>

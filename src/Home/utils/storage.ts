@@ -42,4 +42,6 @@ export const STORAGE_KEYS = {
   TRANSACTIONS: 'app:transactions',
   TODOS: 'app:todos',  // ← 新加这一行
   POMODOROS: 'app:pomodoros',  // ← 新加
+  BUDGET: 'app:budget',        // ← 新加：每月预算
+  CATEGORIES: 'app:categories', // ← 新加：自定义分类
 } as const
