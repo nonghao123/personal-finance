@@ -1,0 +1,297 @@
+/* ========== Pomodoro 页面样式 ========== */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.statCardAmber,
+.statCardBlue,
+.statCardGreen {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.statCardAmber {
+  background-color: #fffbeb;
+}
+
+.statCardBlue {
+  background-color: #eff6ff;
+}
+
+.statCardGreen {
+  background-color: #f0fdf4;
+}
+
+.statIcon {
+  margin: 0 auto 6px;
+}
+
+.statLabelAmber,
+.statLabelBlue,
+.statLabelGreen {
+  font-size: 12px;
+}
+
+.statLabelAmber {
+  color: #92400e;
+}
+
+.statLabelBlue {
+  color: #1e40af;
+}
+
+.statLabelGreen {
+  color: #065f46;
+}
+
+.statValueAmber,
+.statValueBlue,
+.statValueGreen {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.statValueAmber {
+  color: #f59e0b;
+}
+
+.statValueBlue {
+  color: #3b82f6;
+}
+
+.statValueGreen {
+  color: #10b981;
+}
+
+.statValueUnit {
+  font-size: 12px;
+}
+
+/* ========== 圆环倒计时 ========== */
+
+.ringCard {
+  background-color: var(--card-bg);
+  padding: 40px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.statusLine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.ringWrap {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin: 0 auto 20px;
+}
+
+.ringSvg {
+  transform: rotate(-90deg);
+}
+
+.ringProgress {
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.ringCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.timer {
+  font-size: 42px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: monospace;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.timerRunning {
+  color: #ef4444;
+}
+
+.timerHint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+
+/* ========== 时长选择 + 操作按钮 ========== */
+
+.selectRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.selectInput {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 70px;
+}
+
+.selectSep {
+  color: var(--text-secondary);
+}
+
+.buttonRow {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btnPrimary,
+.btnSecondary,
+.btnGhost {
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btnPrimary {
+  border: none;
+  background-color: #ef4444;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.btnSecondary {
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.btnGhost {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ========== 历史记录 ========== */
+
+.historyCard {
+  background-color: var(--card-bg);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.historyTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.clearButton {
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.historyEmpty {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-tertiary);
+}
+
+.historyEmptyIcon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.historyEmptyText {
+  font-size: 14px;
+}
+
+.historyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.historyItem {
+  padding: 12px;
+  border-radius: 8px;
+  background-color: #f0fdf4;
+  border: 1px solid #d1fae5;
+}
+
+.historyItemDate {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #065f46;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.historyItemValue {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #10b981;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.historyItemTime {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}

@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // 允许 Context 文件同时导出组件和 Hook（这是标准做法）
+      'react-refresh/only-export-components': 'off',
+    },
   },
 ])

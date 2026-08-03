@@ -1,0 +1,248 @@
+/* ========== Todo 页面样式 ========== */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.statCardTotal {
+  background-color: #eff6ff;
+}
+
+.statCardDoing {
+  background-color: #fffbeb;
+}
+
+.statCardDone {
+  background-color: #f0fdf4;
+}
+
+.statIcon {
+  margin: 0 auto 6px;
+}
+
+.statLabelTotal,
+.statLabelDoing,
+.statLabelDone {
+  font-size: 12px;
+}
+
+.statLabelTotal {
+  color: #1e40af;
+}
+
+.statLabelDoing {
+  color: #92400e;
+}
+
+.statLabelDone {
+  color: #065f46;
+}
+
+.statValueTotal,
+.statValueDoing,
+.statValueDone {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.statValueTotal {
+  color: #3b82f6;
+}
+
+.statValueDoing {
+  color: #f59e0b;
+}
+
+.statValueDone {
+  color: #10b981;
+}
+
+
+
+
+
+
+
+
+
+/* ========== 完成进度 ========== */
+
+.progressCard {
+  background-color: var(--card-bg);
+  padding: 16px 20px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.progressHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progressTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.progressRate {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.progressRateDone {
+  color: #10b981;
+}
+
+.progressTrack {
+  height: 8px;
+  background-color: var(--bg-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  background-color: #3b82f6;
+  transition: width 0.5s ease;
+}
+
+.progressBarDone {
+  background-color: #10b981;
+}
+
+.completeHint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #10b981;
+  text-align: center;
+}
+
+
+
+
+
+
+/* ========== 空状态 ========== */
+
+.emptyState {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-tertiary);
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.emptyIcon {
+  margin-bottom: 12px;
+}
+
+.emptyText {
+  font-size: 14px;
+}
+
+/* ========== 优先级分组 ========== */
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.groupIcon {
+  font-size: 16px;
+}
+
+.groupLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.groupLabelHigh {
+  color: #ef4444;
+}
+
+.groupLabelMedium {
+  color: #f59e0b;
+}
+
+.groupLabelLow {
+  color: #10b981;
+}
+
+.groupCount {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.groupCountHigh {
+  color: #ef4444;
+  background-color: #fef2f2;
+}
+
+.groupCountMedium {
+  color: #f59e0b;
+  background-color: #fffbeb;
+}
+
+.groupCountLow {
+  color: #10b981;
+  background-color: #f0fdf4;
+}
+
+.groupListInner {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.groupListHigh {
+  border-left: 4px solid #ef4444;
+}
+
+.groupListMedium {
+  border-left: 4px solid #f59e0b;
+}
+
+.groupListLow {
+  border-left: 4px solid #10b981;
+}
+
+.itemDivider {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.footer {
+  text-align: center;
+  padding: 20px 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}

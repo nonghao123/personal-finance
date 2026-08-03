@@ -1,0 +1,237 @@
+/* ========== Home 页面样式 ========== */
+
+.hero {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.heroTitle {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.heroSubtitle {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+/* ========== 财务统计 ========== */
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+
+.statCard {
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.statCardExpense {
+  background-color: #fef2f2;
+}
+
+.statCardIncome {
+  background-color: #f0fdf4;
+}
+
+.statCardBalancePositive {
+  background-color: #eff6ff;
+}
+
+.statCardBalanceNegative {
+  background-color: #fef2f2;
+}
+
+.statIcon {
+  margin: 0 auto 6px;
+}
+
+.statLabel {
+  font-size: 12px;
+}
+
+.statLabelExpense {
+  color: #991b1b;
+}
+
+.statLabelIncome {
+  color: #065f46;
+}
+
+.statLabelBalancePositive {
+  color: #1e40af;
+}
+
+.statLabelBalanceNegative {
+  color: #991b1b;
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.statValueExpense {
+  color: #ef4444;
+}
+
+.statValueIncome {
+  color: #10b981;
+}
+
+.statValueBalancePositive {
+  color: #3b82f6;
+}
+
+.statValueBalanceNegative {
+  color: #ef4444;
+}
+
+/* ========== 快速入口 ========== */
+
+.quickRow {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  margin-bottom: 20px;
+}
+
+.quickLink {
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.quickCard {
+  min-width: 140px;
+  padding: 16px;
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  text-align: center;
+  cursor: pointer;
+}
+
+.quickIcon {
+  margin: 0 auto 4px;
+}
+
+.quickTitle {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.quickSubtitle {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+/* ========== 今日待办 ========== */
+
+.todoCard {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.todoHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.todoHeaderTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.todoHeaderLink {
+  font-size: 12px;
+  color: var(--accent-blue);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.todoEmpty {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+
+.todoList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todoItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-color);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.todoDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.todoDotHigh {
+  background-color: #ef4444;
+}
+
+.todoDotMedium {
+  background-color: #f59e0b;
+}
+
+.todoDotLow {
+  background-color: #10b981;
+}
+
+.todoItemTitle {
+  flex: 1;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todoItemDate {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.footer {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
